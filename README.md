@@ -73,13 +73,23 @@ The [repository map](docs/learning-workflow.md#8-follow-the-repository-map) show
 
 ## Verify the repository files
 
+From the repository root, run the local validation suite before signing in to AWS:
+
 ```bash
 bash scripts/validate.sh
 ```
 
-[GitHub Actions](.github/workflows/validate.yml) runs on pushes and pull requests. It checks the companion source and templates, validates Terraform without a backend, and tests the Chapter 8 plan guard. Terraform may download providers during validation. Live account permissions, managed jobs, model quality and endpoint health require separate checks. A clean-account live apply of the Chapter 8 stack remains unverified.
+Terraform may download provider plugins during validation.
 
-The Chapter 7 release workflow is an inactive example. The separate [OIDC identity test](.github/workflows/oidc-identity.yml) targets the author’s AWS account. For your exercises, verify each managed job’s status and expected artefacts before advancing, and use the book’s explicit approval and deployment steps.
+### What the automated checks cover
+
+[GitHub Actions](.github/workflows/validate.yml) runs on pushes and pull requests. The suite checks Python and Bash syntax, dependency pins, IAM template rendering, legacy Terraform formatting, and Terraform configuration for both stacks without a backend. CI also tests the Chapter 8 plan guard against offline fixtures.
+
+### What to verify in your AWS account
+
+Live resource creation and managed job execution depend on your AWS identity, permissions, Region, and service quotas. Verify each job's status and expected artefacts, then use the book's approval and deployment steps to verify model quality and endpoint health. A clean-account apply of the Chapter 8 stack is outside the automated checks and has yet to be independently verified for this repository. Follow the [Chapter 8 plan review](infrastructure/terraform/README.md#review-the-exact-plan-read-only) before applying the stack.
+
+The [Chapter 7 release workflow](examples/chapter-07/ml-release.yml) is an inactive reference example. Configure its repository variables, AWS role ARNs, and OIDC trust for your own environment before enabling it. The separate [manual OIDC identity test](.github/workflows/oidc-identity.yml) targets the book's reference account. If you reuse it, update the role ARN, allowed account ID, and expected caller identity together.
 
 ## Troubleshooting
 
