@@ -11,7 +11,9 @@ The earlier eight-resource implementation is retained for migration review in [`
 Before planning the full Chapter 8 configuration, confirm whether the AWS account already has the GitHub Actions identity provider:
 
 ```bash
+# Verify the active AWS account and caller identity.
 aws sts get-caller-identity
+# List existing account-wide OIDC providers without creating one.
 aws iam list-open-id-connect-providers
 ```
 
@@ -21,8 +23,12 @@ This provider lookup is read-only. It is separate from the project-owned GitHub 
 
 ## Read-only/offline check
 
+Run from the repository root in a **clean clone**, before initialising a live backend. Do not reconfigure an active deployment directory to run this offline check.
+
 ```bash
+# Initialise provider plugins without connecting to a remote backend (clean clone only).
 terraform -chdir=infrastructure/terraform init -backend=false -input=false
+# Validate Terraform configuration against provider schemas.
 terraform -chdir=infrastructure/terraform validate
 ```
 
@@ -33,13 +39,17 @@ The build checks configuration syntax and provider schemas; it does **not** prov
 Once you have completed the book's controlled state ownership and import steps, generate a saved plan and review it before any AWS mutation:
 
 ```bash
+# Create a saved plan for review without applying changes.
 terraform -chdir=infrastructure/terraform plan -out=project.tfplan
+# Inspect the saved plan in readable form.
 terraform -chdir=infrastructure/terraform show project.tfplan
+# Export the exact saved plan to sensitive JSON for guard review.
 terraform -chdir=infrastructure/terraform show -json project.tfplan > /tmp/sagemaker-ch08-plan.json
+# Check plan actions for forbidden shared-resource changes or deletion.
 python scripts/review-chapter8-plan.py /tmp/sagemaker-ch08-plan.json
 ```
 
-The plan reviewer intentionally **stops** if Terraform proposes any creation, replacement or modification of the shared OIDC provider, or any deletion. It is a safety check, not blanket approval of a live apply; follow the book's identity and import steps before considering it.
+Treat the plan files as sensitive; do not commit them. The plan reviewer intentionally **stops** if Terraform proposes any creation, replacement or modification of the shared OIDC provider, or any deletion. It is a safety check, not blanket approval of a live apply; follow the book's identity and import steps before considering it.
 
 ## Before any live apply
 

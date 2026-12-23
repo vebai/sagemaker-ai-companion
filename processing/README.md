@@ -8,7 +8,9 @@
 
 ## Local run (no AWS resources)
 ```bash
+# Validate and split the CSV into train, validation and test data.
 python processing/process.py --input data/customer_churn.csv --output data/processed
+# Confirm all three expected split files exist.
 ls data/processed/{train,validation,test}/data.csv
 ```
 
@@ -20,10 +22,13 @@ ls data/processed/{train,validation,test}/data.csv
 **Output:** `data/processed/train/data.csv`, `validation/data.csv`, `test/data.csv`. The split has approximately 70% / 15% / 15% of records, stratified by label.
 
 ## Managed processing (AWS, billable)
-After completing [Terraform infrastructure setup](../README.md#6-review-and-deploy-the-supporting-aws-infrastructure), [uploading raw data](../README.md#7-run-the-learning-workflow) and checking the processing quota for **`ml.m5.xlarge`**:
+After completing [Chapter 4 project bucket and role setup](../docs/learning-workflow.md#5-set-up-aws-infrastructure-in-the-books-order), [uploading raw data](../docs/learning-workflow.md#7-run-the-learning-workflow) and checking the processing quota for **`ml.m5.xlarge`**:
 ```bash
+# Export project variables for the current authenticated shell.
 source scripts/setup-env.sh
+# Submit the managed processing job (billable; asynchronous).
 python workflow/run_processing.py
+# Inspect the selected processing/evaluation job status and failure details.
 aws sagemaker describe-processing-job \
   --processing-job-name "$(cat workflow/latest_processing_job.txt)" \
   --query '{Status:ProcessingJobStatus,Failure:FailureReason}'

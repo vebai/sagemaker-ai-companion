@@ -9,8 +9,11 @@ First verify the currently active endpoint and its configuration, as the book in
 From the repository root after `source scripts/setup-env.sh`:
 
 ```bash
+# Set the project S3 destination for captured requests.
 export CAPTURE_URI="s3://${S3_BUCKET}/monitoring/data-capture"
+# Render the required local JSON template without applying changes.
 python scripts/render-iam.py capture
+# Parse the JSON and display it unless output is redirected.
 python -m json.tool monitoring/data-capture.json >/dev/null
 ```
 
@@ -21,6 +24,7 @@ This only creates a **local JSON file**. It does not update the endpoint or crea
 Follow Chapter 9 to create or download `monitoring/baseline-train.csv` (training reference data) and download captured JSON Lines to `monitoring/capture/`. These files are local evidence, not checked-in source.
 
 ```bash
+# Compare baseline and captured feature statistics.
 python monitoring/compare_input.py
 ```
 

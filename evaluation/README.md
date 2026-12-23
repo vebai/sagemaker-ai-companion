@@ -11,14 +11,18 @@
 ## Run (AWS, billable)
 From the repository root, after `source scripts/setup-env.sh` and checking your processing quota:
 ```bash
+# Submit the managed evaluation job (billable; asynchronous).
 python workflow/run_evaluation.py
+# Inspect the selected processing/evaluation job status and failure details.
 aws sagemaker describe-processing-job \
   --processing-job-name "$(cat workflow/latest_evaluation_job.txt)" \
   --query '{Status:ProcessingJobStatus,Failure:FailureReason}'
 ```
 Wait for **`Completed`** before downloading the report:
 ```bash
+# Download the completed evaluation report to the location read by packaging.
 aws s3 cp "$(cat workflow/latest_evaluation_uri.txt)" evaluation/evaluation.json
+# Parse the JSON and display it unless output is redirected.
 python -m json.tool evaluation/evaluation.json
 ```
 

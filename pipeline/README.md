@@ -1,7 +1,7 @@
 # Automate the SageMaker release path
 
 **Path:** [Process](../processing/README.md) → [Train](../training/README.md) → [Evaluate](../evaluation/README.md) → **Pipeline** → Release decision → [Inference](../inference/README.md)  
-**Book:** Chapter 7 · **Cost:** building the definition locally is not an AWS deployment; executing a Pipeline launches billable managed jobs
+**Book:** Chapter 7 · **Cost:** building the definition does not start managed jobs; the SDK may access AWS or prepare/upload supporting code; executing a Pipeline launches billable managed jobs
 
 ## Purpose and prerequisites
 `build_pipeline.py` defines:
@@ -15,16 +15,20 @@ A failed evaluation takes the fail branch; a passing evaluation allows packaging
 The book creates `pipeline/pipeline-trust.json` and `pipeline/pipeline-role-policy.json`. The repository supplies account-neutral [trust](pipeline-trust.json.template) and [permissions](pipeline-role-policy.json.template) templates. Once your AWS identity and SageMaker workload role are established, render the files with the same names used in Chapter 7:
 
 ```bash
+# Export project variables for the current authenticated shell.
 source scripts/setup-env.sh
+# Render the required local JSON template without applying changes.
 python scripts/render-iam.py pipeline
 ```
 
 The renderer requires `SAGEMAKER_ROLE_ARN`, makes **no AWS changes** and refuses to overwrite different existing files. Rendered files are ignored by Git. Review the policy before following Chapter 7 to create or modify the Pipeline execution role.
 
 ## Local definition check (no managed jobs)
-From the repository root:
+From the repository root, after configuring the authorised AWS environment (the SDK may access AWS or upload supporting code during preparation):
 ```bash
+# Generate the Pipeline definition; this does not start a managed execution.
 python pipeline/build_pipeline.py
+# Parse the JSON and display it unless output is redirected.
 python -m json.tool pipeline/pipeline_definition.json >/dev/null
 ```
 

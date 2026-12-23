@@ -8,7 +8,9 @@
 
 ## Run
 ```bash
+# Generate the reproducible synthetic customer-churn CSV.
 python data/create_dataset.py
+# Inspect the CSV header and first data rows.
 head -n 3 data/customer_churn.csv
 ```
 
@@ -16,6 +18,6 @@ head -n 3 data/customer_churn.csv
 **Output:** `data/customer_churn.csv`, with five features and the `churned` label. This command does not upload anything to AWS.
 
 ## Verify and next step
-Inspect the header and generated rows; a completed script is not evidence that later training will succeed. For an offline split, follow [Processing](../processing/README.md). For managed processing, first create the project S3 bucket and roles using the [infrastructure instructions](../README.md#5-bootstrap-a-private-s3-backend-for-terraform), then upload the CSV as `raw/customer_churn.csv` (see the [managed workflow](../workflow/README.md)).
+Inspect the header and generated rows; a completed script is not evidence that later training will succeed. For an offline split, follow [Processing](../processing/README.md). For managed processing, first create the project S3 bucket and roles using the [infrastructure instructions](../docs/learning-workflow.md#5-set-up-aws-infrastructure-in-the-books-order), then upload the CSV as `raw/customer_churn.csv` (see the [managed workflow](../workflow/README.md)).
 
 **Failure boundary:** If the CSV is missing, check that the command ran from the repository root and that `data/` is writable. **Cleanup:** Delete the local generated CSV only when no longer needed.

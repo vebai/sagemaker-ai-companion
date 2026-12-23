@@ -9,7 +9,9 @@ The repository's safe-to-plan Chapter 8 configuration, based on the book, is in 
 For an offline check of the chapter's Terraform configuration, run from the repository root:
 
 ```bash
+# Initialise provider plugins without connecting to a remote backend (clean clone only).
 terraform -chdir=infrastructure/terraform init -backend=false -input=false
+# Validate Terraform configuration against provider schemas.
 terraform -chdir=infrastructure/terraform validate
 ```
 

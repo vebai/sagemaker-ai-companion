@@ -9,6 +9,8 @@ Use the canonical [Chapter 8 Terraform directory](../terraform/README.md) and th
 This archived configuration can still be checked offline:
 
 ```bash
+# Initialise provider plugins without connecting to a remote backend (clean clone only).
 terraform -chdir=infrastructure/terraform-legacy init -backend=false -input=false
+# Validate Terraform configuration against provider schemas.
 terraform -chdir=infrastructure/terraform-legacy validate
 ```

@@ -9,7 +9,9 @@ A completed managed processing job must have produced `s3://$S3_BUCKET/processed
 ## Run (AWS, billable)
 From the repository root:
 ```bash
+# Submit the managed training job (billable; asynchronous).
 python workflow/run_training.py
+# Inspect the selected training job; capture its actual artefact URI if requested.
 aws sagemaker describe-training-job \
   --training-job-name "$(cat workflow/latest_training_job.txt)" \
   --query '{Status:TrainingJobStatus,Failure:FailureReason}'
@@ -19,10 +21,12 @@ aws sagemaker describe-training-job \
 
 **Verify:** Submission is asynchronous; wait for status **`Completed`**. Inspect the job's model artefact URI:
 ```bash
+# Inspect the selected training job; capture its actual artefact URI if requested.
 aws sagemaker describe-training-job \
   --training-job-name "$(cat workflow/latest_training_job.txt)" \
   --query 'ModelArtifacts.S3ModelArtifacts' --output text \
   > workflow/latest_model_artifact.txt
+# Display the saved S3 model artefact URI.
 cat workflow/latest_model_artifact.txt
 ```
 Keep this hand-off file: evaluation and packaging need it. Training completion proves computation finished, **not** model quality.

@@ -41,11 +41,17 @@ This is the companion repository for *Deploying Machine Learning with Amazon Sag
 1. **Clone the examples and create the Python environment.** Run commands from the repository root after cloning.
 
    ```bash
+   # Clone the repository to your workstation.
    git clone https://github.com/vebai/sagemaker-ai-companion.git sagemaker-churn
+   # Change to the project directory (adjust the path if needed).
    cd sagemaker-churn
+   # Create an isolated Python 3.11 virtual environment.
    python3.11 -m venv .venv
+   # Activate the local Python environment in this shell.
    source .venv/bin/activate
+   # Update pip inside the virtual environment.
    python -m pip install --upgrade pip
+   # Install the repository's pinned dependencies in the active environment.
    python -m pip install -r requirements.txt
    ```
 
@@ -57,17 +63,20 @@ This is the companion repository for *Deploying Machine Learning with Amazon Sag
 
 <a id="find-the-code-for-each-book-chapter"></a>
 
-Chapters 1–3 introduce the problem, SageMaker services and AWS architecture. The runnable exercises begin in Chapter 4.
+Chapters 1–3 introduce the problem, SageMaker services and AWS architecture; the runnable exercises begin in Chapter 4. Use these chapter guides to identify execution location, prerequisites, commands, expected outcomes and next steps. Stage folders remain the source of the book code.
 
-| Chapter | Exercise | Files and instructions |
+| Chapter | Guide | Outcome |
 |---|---|---|
-| 4 | Prepare data and run managed jobs | [Data](data/README.md) · [Processing](processing/README.md) · [Training](training/README.md) · [Job submission](workflow/README.md) |
-| 5 | Evaluate, package, register and approve a model | [Evaluation](evaluation/README.md) · [Release and registry](workflow/README.md) |
-| 6 | Deploy an approved model and verify inference | [Inference guide](inference/README.md) · [Verification record](workflow/write_deployment_verification.py) |
-| 7 | Build a pipeline and review release automation | [Pipeline and IAM](pipeline/README.md) · [Release source](pipeline/release_source/README.md) · [GitHub Actions example](examples/chapter-07/ml-release.yml) |
-| 8 | Review and adopt AWS infrastructure | [Canonical Terraform](infrastructure/terraform/README.md) · [Book OIDC example](examples/chapter-08/book-main.tf) |
-| 9 | Examine captured requests and model inputs | [Monitoring](monitoring/README.md) |
-| 10 | Diagnose failures, verify recovery and control costs | [Troubleshooting](#troubleshooting) · [Cleanup](#cleaning-up) |
+| 1 | [Understand the customer-churn problem](chapters/chapter-01-problem/README.md) | Distinguish the business decision, model prediction and operational outcome. |
+| 2 | [Understand SageMaker AI services](chapters/chapter-02-sagemaker-services/README.md) | Distinguish data preparation, training, evaluation, registry and inference. |
+| 3 | [Understand the AWS architecture and ownership](chapters/chapter-03-aws-architecture/README.md) | Identify who calls AWS, which role executes jobs, where state and artefacts live. |
+| 4 | [Prepare data and run managed jobs](chapters/chapter-04-data-processing-training/README.md) | Generate synthetic data, validate splits, submit processing/training and capture the model artefact. |
+| 5 | [Evaluate, package, register and approve](chapters/chapter-05-evaluate-register/README.md) | Select a threshold using validation data, evaluate held-out test behaviour, and permit only a passing release to be registered. |
+| 6 | [Deploy an approved model and verify inference](chapters/chapter-06-deploy-inference/README.md) | Verify that the endpoint serves the evaluated model, content type and decision policy. |
+| 7 | [Build a pipeline and review release automation](chapters/chapter-07-pipeline-automation/README.md) | Automate the evidence path while retaining the explicit model approval boundary. |
+| 8 | [Review and adopt existing AWS infrastructure](chapters/chapter-08-terraform-ownership/README.md) | Review Terraform state, import ownership and a saved plan without creating duplicate resources. |
+| 9 | [Examine captured requests and model inputs](chapters/chapter-09-monitoring/README.md) | Compare model input characteristics and separate service health from model behaviour. |
+| 10 | [Diagnose failures, verify recovery and control costs](chapters/chapter-10-recovery-cleanup/README.md) | Locate the failed boundary, preserve evidence, verify recovery and remove only authorised project resources. |
 
 The [repository map](docs/learning-workflow.md#8-follow-the-repository-map) shows where each stage’s source and instructions live.
 
@@ -76,14 +85,19 @@ The [repository map](docs/learning-workflow.md#8-follow-the-repository-map) show
 From the repository root, run the local validation suite before signing in to AWS:
 
 ```bash
+# Run offline source, guard and Terraform checks (providers may be downloaded).
 bash scripts/validate.sh
 ```
 
-Terraform may download provider plugins during validation.
+Terraform may download provider plugins during validation. Run the offline suite in a clean clone before configuring a live Terraform backend; do not reinitialise an active deployment directory with different backend settings.
 
 ### What the automated checks cover
 
 [GitHub Actions](.github/workflows/validate.yml) runs on pushes and pull requests. The suite checks Python and Bash syntax, dependency pins, IAM template rendering, legacy Terraform formatting, and Terraform configuration for both stacks without a backend. CI also tests the Chapter 8 plan guard against offline fixtures.
+
+### Documentation refresh — 23 December 2026
+
+In a local Python 3.12.16 environment, the mocked S3 deletion guard, reader-asset/template tests, Chapter 8 plan guard, Python compilation and Bash syntax passed. The local data exercise generated 600 rows and 420/90/90 train/validation/test rows (pandas 2.2.3; scikit-learn 1.8.0). This was a documentation smoke test, not validation of the pinned Python 3.11 environment or AWS resources. Terraform was unavailable in that environment; the full validation suite and live AWS execution were not rerun.
 
 ### What to verify in your AWS account
 

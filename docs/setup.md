@@ -18,43 +18,64 @@ Complete the AWS identity, quota and cost checks before running billable jobs. A
 **macOS (Homebrew).** If Homebrew is not installed, first follow https://brew.sh/ . In Terminal:
 
 ```bash
+# Refresh Homebrew package metadata.
 brew update
+# Install the listed workstation tools.
 brew install git awscli python@3.11
+# Add HashiCorp's Terraform package source.
 brew tap hashicorp/tap
+# Install the listed workstation tools.
 brew install hashicorp/tap/terraform
+# Display the installed tool version.
 git --version
+# Display the installed tool version.
 aws --version
+# Display the installed tool version.
 python3.11 --version
+# Display the installed tool version.
 terraform version
 ```
 
 **Ubuntu/Debian.** Install Git, basic prerequisites and AWS CLI v2; select the AWS CLI archive for your machine architecture (example below is x86_64; for ARM64 use `awscli-exe-linux-aarch64.zip`). See https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html .
 
 ```bash
+# Refresh the system package index.
 sudo apt-get update
+# Install the listed workstation packages.
 sudo apt-get install -y git curl unzip gnupg ca-certificates wget
+# Download the official AWS CLI archive for this architecture.
 curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscliv2.zip
+# Extract the AWS CLI archive and run its installer.
 (cd /tmp && unzip -q awscliv2.zip && sudo ./aws/install)
+# Display the installed tool version.
 aws --version
+# Display the installed tool version.
 git --version
 ```
 
 Install **Python 3.11** with its `venv` support from your distribution's appropriate supported packages or Python's official installation instructions (https://www.python.org/downloads/). On systems where `python3.11` is provided by APT:
 
 ```bash
+# Install the listed workstation packages.
 sudo apt-get install -y python3.11 python3.11-venv
+# Display the installed tool version.
 python3.11 --version
 ```
 
 Install Terraform from HashiCorp's signed APT repository (https://developer.hashicorp.com/terraform/install):
 
 ```bash
+# Download and install HashiCorp's package-signing key.
 wget -qO- https://apt.releases.hashicorp.com/gpg | \
   gpg --dearmor | sudo tee /usr/share/keyrings/hashicorp-archive-keyring.gpg >/dev/null
+# Configure the signed HashiCorp package repository for this distribution.
 echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(. /etc/os-release && echo "$VERSION_CODENAME") main" | \
   sudo tee /etc/apt/sources.list.d/hashicorp.list
+# Refresh the system package index.
 sudo apt-get update
+# Install the listed workstation packages.
 sudo apt-get install -y terraform
+# Display the installed tool version.
 terraform version
 ```
 

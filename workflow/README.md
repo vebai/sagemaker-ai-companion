@@ -4,7 +4,7 @@
 **Book:** Chapters 4–6 and 10 · **Cost:** processing, training and evaluation launch billable SageMaker jobs; registry operations alter AWS state
 
 ## Before running
-From the repository root, activate Python and `source scripts/setup-env.sh`. Complete [project infrastructure](../README.md#5-set-up-aws-infrastructure-in-the-books-order), upload the raw CSV to `s3://$S3_BUCKET/raw/customer_churn.csv` and verify the relevant operation-specific quotas. The workflow scripts depend on outputs of earlier steps; they are **not** a single orchestration command.
+From the repository root, activate Python and `source scripts/setup-env.sh`. Complete [project infrastructure](../docs/learning-workflow.md#5-set-up-aws-infrastructure-in-the-books-order), upload the raw CSV to `s3://$S3_BUCKET/raw/customer_churn.csv` and verify the relevant operation-specific quotas. The workflow scripts depend on outputs of earlier steps; they are **not** a single orchestration command.
 
 ## Run in order and inspect each hand-off
 
@@ -20,13 +20,15 @@ From the repository root, activate Python and `source scripts/setup-env.sh`. Com
 
 **Canonical first command (billable):**
 ```bash
+# Submit the managed processing job (billable; asynchronous).
 python workflow/run_processing.py
+# Inspect the selected processing/evaluation job status and failure details.
 aws sagemaker describe-processing-job \
   --processing-job-name "$(cat workflow/latest_processing_job.txt)" \
   --query '{Status:ProcessingJobStatus,Failure:FailureReason}'
 ```
 
-All managed submissions use asynchronous execution: a returned job name means **submitted**, not **completed**. The complete command sequence and evidence checks are in the [root README](../README.md#7-run-the-learning-workflow). Do not run later steps while an earlier job is pending or failed; do not approve a failing model. Check that your caller can `iam:PassRole` and that the managed execution role has S3 and ECR access.
+All managed submissions use asynchronous execution: a returned job name means **submitted**, not **completed**. The complete command sequence and evidence checks are in the [learning workflow](../docs/learning-workflow.md#7-run-the-learning-workflow). Do not run later steps while an earlier job is pending or failed; do not approve a failing model. Check that your caller can `iam:PassRole` and that the managed execution role has S3 and ECR access.
 
 **Chapter 7 GitHub delivery IAM:** The book creates `workflow/github-trust.json` and `workflow/github-pipeline-policy.json`. This repository provides [trust](github-trust.json.template) and [policy](github-pipeline-policy.json.template) templates. After establishing `GITHUB_OIDC_PROVIDER_ARN`, the exact `GITHUB_OIDC_SUB`, `S3_BUCKET` and `SAGEMAKER_PIPELINE_ROLE_ARN`, run `python scripts/render-iam.py github`. It creates local, ignored JSON files and performs **no AWS changes**. Review the exact OIDC subject and IAM permissions before using the book's role-creation commands.
 
